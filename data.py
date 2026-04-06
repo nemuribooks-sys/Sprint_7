@@ -58,3 +58,12 @@ ORDER_WITHOUT_COLOR = {
     "comment": "Saske, come back to Konoha",
     "color": []
     }
+
+ERROR_MESSAGES = {
+    "courier_already_exists": "Этот логин уже используется. Попробуйте другой.",
+    "insufficient_data": "Недостаточно данных для создания учетной записи",
+    "insufficient_login_data": "Недостаточно данных для входа",
+    "account_not_found": "Учетная запись не найдена",
+    "no_courier_with_this_id": "Курьера с таким id нет",
+    "request_without_id": "Недостаточно данных для удаления курьера"
+    }

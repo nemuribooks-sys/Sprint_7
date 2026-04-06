@@ -2,7 +2,7 @@ import allure
 import pytest
 
 from api_methods.creation_methods import CreationMethods
-from data import COURIER_CREATE_DATA
+from data import ERROR_MESSAGES
 
 class TestCreateCourier:
 
@@ -18,25 +18,20 @@ class TestCreateCourier:
 
     @allure.title("Создание двух одинаковых курьеров")
     @allure.description("Проверка, что нельзя создать двух курьеров с одинаковыми данными")
-    def test_cannot_create_duplicate_courier(self):
+    def test_cannot_create_duplicate_courier(self, generate_courier_data_only):
         with allure.step("Создаем первого курьера"):
-            response_first = CreationMethods.created_courier(created_data=COURIER_CREATE_DATA)
-            # Если курьер уже существует, код будет 409, если нет - 201
-            if response_first.status_code == 409:
-                # Если уже существует, пропускаем создание
-                allure.attach("Курьер уже существует в системе", "Информация")
-            else:
-                assert response_first.status_code == 201, "Первый курьер должен создаться успешно"
+            response_first = CreationMethods.created_courier(created_data=generate_courier_data_only)
+            assert response_first.status_code == 201
         
         with allure.step("Пытаемся создать второго курьера с теми же данными"):
-            response_second = CreationMethods.created_courier(created_data=COURIER_CREATE_DATA)
+            response_second = CreationMethods.created_courier(created_data=generate_courier_data_only)
         
         with allure.step("Проверяем, что получили ошибку 409"):
             assert response_second.status_code == 409, f"Expected 409, got {response_second.status_code}"
         
         with allure.step("Проверяем сообщение об ошибке"):
             error_message = response_second.json().get("message", "")
-            assert "Этот логин уже используется" in error_message, f"Unexpected error message: {error_message}"
+            assert error_message == ERROR_MESSAGES["courier_already_exists"], f"Ожидалось сообщение: '{ERROR_MESSAGES['courier_already_exists']}', получено: '{error_message}'"
         
     @allure.title("Создание курьера без обязательных полей")
     @allure.description("Проверка, что для создания курьера нужно передать все обязательные поля")
@@ -61,7 +56,8 @@ class TestCreateCourier:
             assert response.status_code == 400, f"Expected 400, got {response.status_code}"
         
         with allure.step("Проверяем сообщение об ошибке"):
-            assert "Недостаточно данных для создания учетной записи" in response.text
+            error_message = response.json().get("message", "")
+            assert error_message == ERROR_MESSAGES["insufficient_data"], f"Ожидалось сообщение: '{ERROR_MESSAGES['insufficient_data']}', получено: '{error_message}'"
 
     @allure.title("Проверка кода ответа при успешном создании курьера")
     @allure.description("Запрос на создание курьера должен возвращать код 201")
@@ -151,4 +147,5 @@ class TestCreateCourier:
             assert response_second.status_code == 409, f"Expected 409, got {response_second.status_code}"
         
         with allure.step("Проверяем сообщение об ошибке"):
-            assert "Этот логин уже используется" in response_second.text, f"Expected error message about existing login, got {response_second.text}"
+            error_message = response_second.json().get("message", "")
+        assert error_message == ERROR_MESSAGES["courier_already_exists"], f"Ожидалось сообщение: '{ERROR_MESSAGES['courier_already_exists']}', получено: '{error_message}'"

@@ -42,8 +42,4 @@ def generate_login_courier_body():
     login_response = CreationMethods.login_courier(login_body)
     if login_response.status_code == 200:
         courier_id = login_response.json().get("id")
-        if courier_id:
-            CreationMethods.delete_courier(courier_id)
-    else:
-        yield None
-
+        return courier_id == CreationMethods.delete_courier(courier_id)

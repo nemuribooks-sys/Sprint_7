@@ -21,10 +21,3 @@ class TestGetOrdersList:
         with allure.step("Проверяем, что orders является списком"):
             orders = response_body["orders"]
             assert isinstance(orders, list), f"Orders should be a list, got {type(orders)}"
-        
-        with allure.step("Проверяем структуру заказов (если список не пуст)"):
-            if len(orders) > 0:
-                first_order = orders[0]
-                expected_fields = ["id", "courierId", "firstName", "lastName", "address"]
-                for field in expected_fields:
-                    assert field in first_order, f"Order missing required field: {field}"

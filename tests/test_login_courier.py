@@ -2,6 +2,7 @@ import allure
 import pytest
 
 from api_methods.creation_methods import CreationMethods
+from data import ERROR_MESSAGES
 
 
 class TestLoginCourier:
@@ -30,35 +31,36 @@ class TestLoginCourier:
             assert response.status_code == 400, f"Expected 400 for missing {description}, got {response.status_code}"
         
         with allure.step("Проверяем сообщение об ошибке"):
-            assert "Недостаточно данных для входа" in response.text, f"Expected error message about missing data, got {response.text}"
+            error_message = response.json().get("message", "")
+        assert error_message == ERROR_MESSAGES["insufficient_login_data"], f"Ожидалось сообщение: '{ERROR_MESSAGES['insufficient_login_data']}', получено: '{error_message}'"
 
-    @allure.title("Проверка авторизации с правильными и неправильными данными")
-    @allure.description("Система возвращает ошибку при неверном логине или пароле")
-    def test_login_wrong_credentials_error_correct_success(self, generate_login_courier_body):
-        with allure.step("Создаем тестового курьера"):
-            courier_data=generate_login_courier_body
+    @allure.title("Авторизация с неверным паролем возвращает ошибку 404")
+    @allure.description("Проверка, что при неверном пароле система возвращает ошибку")
+    def test_login_wrong_password_returns_error(self, generate_login_courier_body):
+        courier_data = generate_login_courier_body
         
-        with allure.step("Проверка: неверный пароль → ошибка 404"):
+        with allure.step("Пытаемся авторизоваться с неверным паролем"):
             response = CreationMethods.login_courier(login_data={
                 "login": courier_data["login"],
                 "password": "wrong_password"
-            })
-            assert response.status_code == 404
+                })
         
-        with allure.step("Проверка: неверный логин → ошибка 404"):
+        with allure.step("Проверяем, что код ответа 404"):
+            assert response.status_code == 404
+    
+    @allure.title("Авторизация с неверным логином возвращает ошибку 404")
+    @allure.description("Проверка, что при неверном логине система возвращает ошибку")
+    def test_login_wrong_login_returns_error(self, generate_login_courier_body):
+        courier_data = generate_login_courier_body
+        
+        with allure.step("Пытаемся авторизоваться с неверным логином"):
             response = CreationMethods.login_courier(login_data={
                 "login": "wrong_login",
                 "password": courier_data["password"]
-            })
-            assert response.status_code == 404
+                })
         
-        with allure.step("Проверка: правильные данные → 200"):
-            response = CreationMethods.login_courier(login_data={
-                "login": courier_data["login"],
-                "password": courier_data["password"]
-            })
-            assert response.status_code == 200
-            assert "id" in response.json()
+        with allure.step("Проверяем, что код ответа 404"):
+            assert response.status_code == 404
 
     @allure.title("Авторизация курьера с пустыми полями возвращает ошибку")
     @allure.description("Проверка, что если поля пустые, запрос возвращает ошибку")
@@ -85,13 +87,14 @@ class TestLoginCourier:
             assert response.status_code == 404, f"Expected status code 404, got {response.status_code}"
         
         with allure.step("Проверяем сообщение об ошибке"):
-            assert "Учетная запись не найдена" in response.text, f"Expected error message about missing data, got {response.text}"
+            error_message = response.json().get("message", "")
+        assert error_message == ERROR_MESSAGES["account_not_found"], f"Ожидалось сообщение: '{ERROR_MESSAGES['account_not_found']}', получено: '{error_message}'"
 
     @allure.title("Успешная авторизация возвращает id")
     def test_login_success_returns_id(self, generate_login_courier_body):
         with allure.step("Отправляем запрос на авторизацию курьера"):
             response = CreationMethods.get_courier_id(login_data=generate_login_courier_body)
-            
+
         with allure.step("Проверяем, что получен id курьера"):
             assert response is not None
             assert isinstance(response, int)
