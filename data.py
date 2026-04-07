@@ -4,11 +4,23 @@ COURIER_CREATE_DATA = {
     "firstName": "saske"
     }
 
+MISSING_FIELDS_TEST_DATA = [
+    ("login", {"password": "1234", "firstName": "saske"}),
+    ("password", {"login": "ninja", "firstName": "saske"}),
+    ("login и password", {"firstName": "saske"})
+    ]
+
 # Тестовые данные для логина
 LOGIN_DATA = {
     "login": "ninja",
     "password": "1234"
     }
+
+LOGIN_TEST_DATA = [
+    ("login", {"password": "1234"}),
+    ("password", {"login": "ninja"}),
+    ("login и password", {})
+    ]
 
 # Данные для заказов с разными комбинациями цветов
 ORDER_WITH_BLACK = {
@@ -63,7 +75,5 @@ ERROR_MESSAGES = {
     "courier_already_exists": "Этот логин уже используется. Попробуйте другой.",
     "insufficient_data": "Недостаточно данных для создания учетной записи",
     "insufficient_login_data": "Недостаточно данных для входа",
-    "account_not_found": "Учетная запись не найдена",
-    "no_courier_with_this_id": "Курьера с таким id нет",
-    "request_without_id": "Недостаточно данных для удаления курьера"
+    "account_not_found": "Учетная запись не найдена"
     }

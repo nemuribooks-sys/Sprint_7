@@ -58,7 +58,7 @@ class TestLoginCourier:
                 "login": "wrong_login",
                 "password": courier_data["password"]
                 })
-        
+                    
         with allure.step("Проверяем, что код ответа 404"):
             assert response.status_code == 404
 

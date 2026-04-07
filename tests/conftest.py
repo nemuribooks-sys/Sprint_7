@@ -4,15 +4,11 @@ from api_methods.creation_methods import CreationMethods
 from generators import generate_created_courier_dict
 
 @pytest.fixture
-def generate_courier_data_only():
-    return generate_created_courier_dict()
-
-@pytest.fixture
 def create_random_courier():
     created_body = generate_created_courier_dict()
     response = CreationMethods.created_courier(created_data=created_body)
     courier_id = response.json()['courierid']
-    yield courier_id
+    return courier_id
 
 
 @pytest.fixture(scope="function")
