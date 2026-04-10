@@ -9,9 +9,10 @@ class TestCreateCourier:
 
     @allure.title("Создание курьера с рандомными данными")
     @allure.description("Проверка создания курьера с рандомными данными")
-    def test_create_courier_success(self, generate_courier_body):
+    def test_create_courier_success(self):
+        courier_data = generate_courier_data_only()
         with allure.step("Отправляем запрос на создание курьера с рандомными данными"):
-            response = CreationMethods.created_courier(created_data=generate_courier_body)
+            response = CreationMethods.created_courier(created_data=courier_data)
         with allure.step("Проверяем код ответа"):
             assert response.status_code == 201, f"Expected status code 201, but got {response.status_code}"
         with allure.step("Проверяем тело ответа"):
@@ -19,11 +20,8 @@ class TestCreateCourier:
 
     @allure.title("Создание двух одинаковых курьеров")
     @allure.description("Проверка, что нельзя создать двух курьеров с одинаковыми данными")
-    def test_cannot_create_duplicate_courier(self):
-        courier_data = generate_courier_data_only()
-        with allure.step("Создаем первого курьера"):
-            response_first = CreationMethods.created_courier(created_data=courier_data)
-            assert response_first.status_code == 201
+    def test_cannot_create_duplicate_courier(self, generate_courier_body):
+        courier_data = generate_courier_body
         
         with allure.step("Пытаемся создать второго курьера с теми же данными"):
             response_second = CreationMethods.created_courier(created_data=courier_data)
@@ -52,10 +50,11 @@ class TestCreateCourier:
 
     @allure.title("Проверка кода ответа при успешном создании курьера")
     @allure.description("Запрос на создание курьера должен возвращать код 201")
-    def test_create_courier_returns_201_status_code(self, generate_courier_body):
+    def test_create_courier_returns_201_status_code(self):
+        courier_data = generate_courier_data_only()
         
         with allure.step("Отправляем запрос на создание курьера"):
-            response = CreationMethods.created_courier(created_data=generate_courier_body)
+            response = CreationMethods.created_courier(created_data=courier_data)
         
         with allure.step("Проверяем, что код ответа равен 201"):
             assert response.status_code == 201, f"Expected status code 201, but got {response.status_code}"
@@ -83,10 +82,11 @@ class TestCreateCourier:
 
     @allure.title("Успешный запрос на создание курьера возвращает ok true")
     @allure.description("Проверка, что при успешном создании курьера в ответе приходит {'ok': true}")
-    def test_create_courier_success_response_body(self, generate_courier_body):
+    def test_create_courier_success_response_body(self):
+        courier_data = generate_courier_data_only()
         
         with allure.step("Отправляем запрос на создание курьера"):
-            response = CreationMethods.created_courier(created_data=generate_courier_body)
+            response = CreationMethods.created_courier(created_data=courier_data)
         
         with allure.step("Проверяем, что код ответа равен 201"):
             assert response.status_code == 201, f"Expected 201, got {response.status_code}"

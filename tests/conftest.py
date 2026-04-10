@@ -7,7 +7,8 @@ from generators import generate_created_courier_dict
 def create_random_courier():
     created_body = generate_created_courier_dict()
     response = CreationMethods.created_courier(created_data=created_body)
-    courier_id = response.json()['courierid']
+    response.status_code == 201
+    courier_id = CreationMethods.get_courier_id(created_body)
     return courier_id
 
 
@@ -15,6 +16,8 @@ def create_random_courier():
 def generate_courier_body():
     created_body = generate_created_courier_dict()
 
+    response = CreationMethods.created_courier(created_data=created_body)
+    response.status_code == 201
     yield created_body
 
     courier_id = CreationMethods.get_courier_id(created_body)
@@ -25,13 +28,11 @@ def generate_login_courier_body():
     courier_data = generate_created_courier_dict()
 
     create_response = CreationMethods.created_courier(created_data=courier_data)
-
-    if create_response.status_code == 201:
-        # Возвращаем данные для логина
-        login_body = {
-            "login": courier_data["login"],
-            "password": courier_data["password"]
-            }
+    create_response.status_code == 201
+    login_body = {
+        "login": courier_data["login"],
+        "password": courier_data["password"]
+        }
 
     yield login_body
     
